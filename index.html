@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#00d4aa"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="PK NotifyX"/>
+<meta name="description" content="Smart exam schedule & notification system"/>
+<title>PK NotifyX</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM — NEON TERMINAL / CYBERPUNK DARK
+═══════════════════════════════════════════════ */
+:root {
+  --bg0:    #080c10;
+  --bg1:    #0d1117;
+  --bg2:    #111820;
+  --bg3:    #17202a;
+  --bg4:    #1e2a35;
+
+  --teal:   #00d4aa;
+  --teal2:  #00ffcc;
+  --teal3:  rgba(0,212,170,.12);
+  --amber:  #ffb347;
+  --amber2: #ffd27a;
+  --red:    #ff4b6e;
+  --red2:   rgba(255,75,110,.15);
+  --green:  #39d98a;
+  --green2: rgba(57,217,138,.12);
+  --blue:   #4d9fff;
+
+  --txt0: #e8f0ed;
+  --txt1: #8faaa0;
+  --txt2: #4d6b62;
+  --txt3: #2a3d38;
+
+  --mono: 'Share Tech Mono', monospace;
+  --sans: 'Exo 2', sans-serif;
+
+  --safe-t: env(safe-area-inset-top,    0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  --glow-teal:  0 0 20px rgba(0,212,170,.35), 0 0 60px rgba(0,212,170,.1);
+  --glow-amber: 0 0 20px rgba(255,179,71,.3);
+  --glow-red:   0 0 20px rgba(255,75,110,.3);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg0);
+  color: var(--txt0);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.04) 2px,
+    rgba(0,0,0,.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Ambient glow blobs */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 5% 0%,   rgba(0,212,170,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 95% 100%, rgba(255,179,71,.05) 0%, transparent 55%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 2px; }
+
+/* ════════════════════════════
+   HEADER
+════════════════════════════ */
+.header {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(8,12,16,.92);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid rgba(0,212,170,.18);
+  padding: calc(var(--safe-t) + 10px) 20px 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.header-logo {
+  display: flex; align-items: center; gap: 10px; flex: 1;
+}
+
+.logo-mark {
+  width: 38px; height: 38px;
+  border: 1.5px solid var(--teal);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--teal);
+  box-shadow: var(--glow-teal), inset 0 0 12px rgba(0,212,170,.08);
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+.logo-mark::before {
+  content: '';
+  position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(45deg, transparent 40%, rgba(0,212,170,.12) 50%, transparent 60%);
+  animation: logoSheen 4s linear infinite;
+}
+@keyframes logoSheen { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.logo-text { line-height: 1; }
+.logo-name {
+  font-family: var(--mono); font-size: 1rem; font-weight: 400;
+  color: var(--teal); letter-spacing: .06em;
+}
+.logo-sub {
+  font-size: .58rem; color: var(--txt2); letter-spacing: .14em;
+  text-transform: uppercase; font-family: var(--mono); margin-top: 2px;
+}
+
+.header-actions { display: flex; gap: 8px; }
+
+.hbtn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(0,212,170,.2);
+  background: var(--bg2);
+  color: var(--txt1); font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .18s; position: relative;
+}
+.hbtn:hover { border-color: var(--teal); color: var(--teal); box-shadow: var(--glow-teal); }
+.hbtn:active { transform: scale(.9); }
+
+.badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--red); color: white;
+  font-size: 8px; font-family: var(--mono);
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg0); animation: badgePop .3s ease;
+}
+@keyframes badgePop { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* ════════════════════════════
+   NAV TABS
+════════════════════════════ */
+.nav {
+  position: sticky; top: 58px; z-index: 199;
+  background: rgba(8,12,16,.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,212,170,.1);
+  display: flex; padding: 0 4px;
+}
+.nav-btn {
+  flex: 1; padding: 11px 4px;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--txt2); font-family: var(--mono); font-size: .68rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.nav-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+.nav-btn:hover:not(.active) { color: var(--txt1); }
+
+/* ════════════════════════════
+   MAIN / PAGES
+════════════════════════════ */
+main {
+  position: relative; z-index: 1;
+  padding: 20px 16px;
+  padding-bottom: calc(var(--safe-b) + 96px);
+  max-width: 620px; margin: 0 auto;
+}
+
+.page { display: none; }
+.page.active {
+  display: block;
+  animation: pageIn .28s cubic-bezier(.4,0,.2,1);
+}
+@keyframes pageIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+/* ════════════════════════════
+   SYSTEM BANNER (notifications / install)
+════════════════════════════ */
+.sys-banner {
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; gap: 12px; align-items: center;
+  margin-bottom: 16px;
+  border: 1px solid;
+  animation: fadeIn .4s ease;
+}
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.sys-banner.warn {
+  background: rgba(255,179,71,.07);
+  border-color: rgba(255,179,71,.25);
+}
+.sys-banner.info {
+  background: rgba(0,212,170,.06);
+  border-color: rgba(0,212,170,.2);
+}
+.sys-banner-icon { font-size: 22px; flex-shrink: 0; }
+.sys-banner-body { flex: 1; }
+.sys-banner-title { font-size: .82rem; font-weight: 700; margin-bottom: 3px; }
+.sys-banner-sub   { font-size: .7rem; color: var(--txt1); line-height: 1.5; }
+.sys-banner-btn {
+  padding: 7px 14px;
+  background: var(--teal); border: none; border-radius: 7px;
+  color: var(--bg0); font-family: var(--sans); font-size: .75rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: all .18s;
+}
+.sys-banner-btn:hover { background: var(--teal2); }
+.sys-banner-btn.warn { background: var(--amber); color: var(--bg0); }
+.sys-banner-close {
+  background: none; border: none; color: var(--txt2);
+  font-size: 18px; cursor: pointer; padding: 0 4px; flex-shrink: 0;
+}
+
+/* ════════════════════════════
+   STAT STRIP
+════════════════════════════ */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 22px;
+}
+.stat {
+  background: var(--bg1);
+  border: 1px solid rgba(0,212,170,.1);
+  border-radius: 12px; padding: 12px 10px;
+  text-align: center; position: relative; overflow: hidden;
+  transition: border-color .2s;
+}
+.stat:hover { border-color: rgba(0,212,170,.3); }
+.stat::after {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: .6;
+}
+.stat.amber::after { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+.stat.red::after   { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+.stat.green::after { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+
+.stat-n {
+  font-family: var(--mono); font-size: 1.5rem; line-height: 1;
+  color: var(--teal); font-weight: 400;
+}
+.stat.amber .stat-n { color: var(--amber); }
+.stat.red   .stat-n { color: var(--red);   }
+.stat.green .stat-n { color: var(--green); }
+
+.stat-l {
+  font-size: .58rem; color: var(--txt2); text-transform: uppercase;
+  letter-spacing: .1em; margin-top: 4px; font-family: var(--mono);
+}
+
+/* ════════════════════════════
+   SECTION HEADER
+════════════════════════════ */
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sec-title {
+  font-family: var(--mono); font-size: .65rem; color: var(--teal);
+  letter-spacing: .18em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-title::before {
+  content: '//'; color: var(--txt2); letter-spacing: 0;
+}
+.sec-count {
+  font-family: var(--mono); font-size: .65rem; color: var(--txt2);
+}
+
+/* ════════════════════════════
+   EXAM CARDS
+════════════════════════════ */
+.exam-list { display: flex; flex-direction: column; gap: 10px; }
+
+.ecard {
+  background: var(--bg1);
+  border: 1px solid rgba(0,212,170,.12);
+  border-radius: 14px; padding: 0;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .15s;
+  cursor: pointer;
+}
+.ecard:hover  { border-color: rgba(0,212,170,.35); }
+.ecard:active { transform: scale(.985); }
+.ecard.urgent  { border-color: rgba(255,75,110,.35); }
+.ecard.soon    { border-color: rgba(255,179,71,.35); }
+.ecard.done    { opacity: .5; }
+
+/* left accent bar */
+.ecard-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--teal);
+}
+.ecard.urgent .ecard-bar { background: var(--red); }
+.ecard.soon   .ecard-bar { background: var(--amber); }
+.ecard.done   .ecard-bar { background: var(--txt2); }
+
+.ecard-body { padding: 14px 14px 14px 18px; }
+
+.ecard-row1 {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px;
+}
+.ecard-subject {
+  font-size: .95rem; font-weight: 700; line-height: 1.3; flex: 1;
+}
+.ecard-code {
+  font-family: var(--mono); font-size: .65rem;
+  background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.2);
+  border-radius: 5px; padding: 2px 7px; color: var(--teal);
+  flex-shrink: 0; margin-top: 2px; letter-spacing: .06em;
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: .58rem; padding: 2px 8px;
+  border-radius: 20px; border: 1px solid; letter-spacing: .05em;
+}
+.pill-teal   { color: var(--teal);  border-color: rgba(0,212,170,.3);  background: var(--teal3); }
+.pill-amber  { color: var(--amber); border-color: rgba(255,179,71,.3); background: rgba(255,179,71,.08); }
+.pill-red    { color: var(--red);   border-color: rgba(255,75,110,.3); background: var(--red2); animation: pulse 1.2s ease infinite; }
+.pill-green  { color: var(--green); border-color: rgba(57,217,138,.3); background: var(--green2); }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.6; } }
+
+.ecard-meta {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+}
+.meta-item {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: .68rem; color: var(--txt1);
+}
+.meta-icon { font-size: 11px; }
+
+.ecard-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 18px;
+  border-top: 1px solid rgba(0,212,170,.07);
+  background: rgba(0,0,0,.15);
+}
+
+.remind-row {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.remind-label {
+  font-family: var(--mono); font-size: .62rem; color: var(--txt2);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.remind-row.on .remind-label { color: var(--teal); }
+
+/* Custom toggle */
+.tog {
+  width: 34px; height: 18px; border-radius: 9px;
+  background: var(--bg3); border: 1px solid var(--txt3);
+  position: relative; transition: background .22s, border-color .22s;
+  flex-shrink: 0;
+}
+.tog.on { background: rgba(0,212,170,.3); border-color: var(--teal); }
+.tog-thumb {
+  position: absolute; top: 2px; left: 2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--txt2); transition: transform .22s cubic-bezier(.34,1.56,.64,1), background .22s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.tog.on .tog-thumb { transform: translateX(16px); background: var(--teal); }
+
+.card-acts { display: flex; gap: 6px; }
+.act-btn {
+  width: 28px; height: 28px; border-radius: 7px;
+  border: 1px solid rgba(0,212,170,.15); background: var(--bg2);
+  color: var(--txt1); font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .18s;
+}
+.act-btn:hover { border-color: rgba(0,212,170,.4); color: var(--teal); }
+.act-btn.del:hover { border-color: rgba(255,75,110,.4); color: var(--red); background: var(--red2); }
+
+.countdown {
+  font-family: var(--mono); font-size: .62rem; color: var(--txt2);
+  padding: 0 14px 10px 18px;
+  display: flex; align-items: center; gap: 6px;
+}
+.countdown.urgent { color: var(--red); }
+.countdown.soon   { color: var(--amber); }
+.countdown::before { content: '▶'; font-size: 8px; }
+
+/* notes row */
+.ecard-notes {
+  font-size: .72rem; color: var(--txt1); font-family: var(--mono);
+  padding: 0 14px 8px 18px;
+  border-left: 2px solid rgba(255,179,71,.2); margin: 0 14px 6px 18px;
+  border-radius: 2px;
+}
+
+/* ════════════════════════════
+   EMPTY STATE
+════════════════════════════ */
+.empty {
+  text-align: center; padding: 56px 20px;
+}
+.empty-art {
+  font-size: 52px; margin-bottom: 16px;
+  filter: grayscale(30%);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.empty-title {
+  font-size: 1rem; font-weight: 700; color: var(--txt1); margin-bottom: 8px;
+}
+.empty-sub {
+  font-size: .78rem; color: var(--txt2); line-height: 1.7; font-family: var(--mono);
+}
+
+/* ════════════════════════════
+   FAB
+════════════════════════════ */
+.fab {
+  position: fixed;
+  bottom: calc(var(--safe-b) + 26px); right: 22px;
+  z-index: 300;
+  width: 56px; height: 56px;
+  background: var(--teal);
+  border: none; border-radius: 16px;
+  color: var(--bg0); font-size: 28px; font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--glow-teal);
+  transition: all .2s;
+  animation: fabGlow 2.5s ease-in-out infinite;
+}
+@keyframes fabGlow {
+  0%,100% { box-shadow: var(--glow-teal); }
+  50%      { box-shadow: 0 0 32px rgba(0,212,170,.6), 0 0 80px rgba(0,212,170,.15); }
+}
+.fab:active { transform: scale(.88); }
+
+/* ════════════════════════════
+   TIMELINE PAGE
+════════════════════════════ */
+.timeline-day { margin-bottom: 26px; }
+.tl-date-row {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+}
+.tl-box {
+  width: 48px; height: 54px;
+  background: var(--bg2); border: 1px solid rgba(0,212,170,.25);
+  border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative; overflow: hidden;
+}
+.tl-box.today {
+  background: rgba(0,212,170,.12); border-color: var(--teal);
+  box-shadow: var(--glow-teal);
+}
+.tl-box.today::before {
+  content: ''; position: absolute; top:0; left:0; right:0; height: 2px;
+  background: var(--teal);
+}
+.tl-day-num { font-family: var(--mono); font-size: 1.2rem; line-height: 1; color: var(--txt0); }
+.tl-day-mon { font-size: .58rem; font-family: var(--mono); color: var(--txt2); letter-spacing: .1em; text-transform: uppercase; margin-top: 1px; }
+.tl-day-info { flex: 1; }
+.tl-day-name { font-weight: 700; font-size: .9rem; }
+.tl-day-away { font-family: var(--mono); font-size: .65rem; color: var(--txt2); margin-top: 3px; }
+
+.tl-cards { padding-left: 14px; border-left: 1px solid rgba(0,212,170,.1); }
+
+/* ════════════════════════════
+   SETTINGS PAGE
+════════════════════════════ */
+.set-sec { margin-bottom: 28px; }
+.set-sec-title {
+  font-family: var(--mono); font-size: .6rem; color: var(--teal);
+  letter-spacing: .2em; text-transform: uppercase;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.set-sec-title::before { content: '//'; color: var(--txt2); }
+
+.set-item {
+  background: var(--bg1); border: 1px solid rgba(0,212,170,.1);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; cursor: pointer;
+  transition: border-color .18s;
+}
+.set-item:hover { border-color: rgba(0,212,170,.3); }
+.set-icon { font-size: 20px; flex-shrink: 0; width: 32px; text-align: center; }
+.set-info { flex: 1; }
+.set-title { font-size: .88rem; font-weight: 600; }
+.set-sub   { font-size: .68rem; color: var(--txt2); margin-top: 2px; font-family: var(--mono); }
+.set-ctl   { flex-shrink: 0; }
+.set-arrow { color: var(--txt2); font-size: 18px; }
+
+/* ════════════════════════════
+   MODAL
+════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  width: 100%; max-width: 600px;
+  background: var(--bg1);
+  border-radius: 24px 24px 0 0;
+  border: 1px solid rgba(0,212,170,.25); border-bottom: none;
+  padding: 6px 22px 22px;
+  padding-bottom: calc(var(--safe-b) + 22px);
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  max-height: 94dvh; overflow-y: auto;
+}
+.overlay.open .modal { transform: translateY(0); }
+
+.modal-pill {
+  width: 36px; height: 4px; background: var(--bg4);
+  border-radius: 2px; margin: 10px auto 18px; cursor: grab;
+}
+
+.modal-head {
+  font-family: var(--mono); font-size: 1rem; color: var(--teal);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+}
+.modal-head::before { content: '>_'; color: var(--txt2); }
+
+/* Form */
+.fg { margin-bottom: 15px; }
+.fl {
+  display: block; font-family: var(--mono); font-size: .62rem;
+  color: var(--txt2); letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.fi, .fs, .fta {
+  width: 100%; background: var(--bg0);
+  border: 1px solid rgba(0,212,170,.18); border-radius: 10px;
+  padding: 12px 14px; font-family: var(--mono); font-size: .88rem;
+  color: var(--txt0); outline: none;
+  transition: border-color .18s, box-shadow .18s;
+  -webkit-appearance: none; appearance: none;
+}
+.fi:focus, .fs:focus, .fta:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(0,212,170,.12);
+}
+.fi::placeholder { color: var(--txt2); }
+.fs option { background: var(--bg2); }
+input[type="date"], input[type="time"] { color-scheme: dark; }
+
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Reminder chips */
+.rchips {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+}
+.rchip {
+  padding: 10px 8px; background: var(--bg0);
+  border: 1px solid rgba(0,212,170,.15); border-radius: 9px;
+  font-family: var(--mono); font-size: .72rem; color: var(--txt2);
+  text-align: center; cursor: pointer; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.rchip.sel {
+  background: rgba(0,212,170,.1); border-color: var(--teal);
+  color: var(--teal); box-shadow: 0 0 10px rgba(0,212,170,.1);
+}
+
+.f-rem-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; background: var(--bg0);
+  border: 1px solid rgba(0,212,170,.15); border-radius: 10px;
+  margin-bottom: 12px; cursor: pointer;
+}
+.f-rem-info { }
+.f-rem-title { font-size: .85rem; font-weight: 600; }
+.f-rem-sub   { font-size: .65rem; color: var(--txt2); font-family: var(--mono); margin-top: 2px; }
+
+.btn-submit {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--teal), #00b890);
+  border: none; border-radius: 12px;
+  font-family: var(--sans); font-size: .95rem; font-weight: 700;
+  color: var(--bg0); cursor: pointer; letter-spacing: .04em;
+  margin-top: 6px; transition: all .18s;
+  box-shadow: 0 4px 20px rgba(0,212,170,.3);
+}
+.btn-submit:hover { background: linear-gradient(135deg, var(--teal2), var(--teal)); }
+.btn-submit:active { transform: scale(.97); }
+
+.btn-cancel {
+  width: 100%; padding: 13px; margin-top: 8px;
+  background: transparent; border: 1px solid rgba(0,212,170,.15);
+  border-radius: 12px; color: var(--txt2);
+  font-family: var(--mono); font-size: .8rem; cursor: pointer;
+  transition: all .18s;
+}
+.btn-cancel:hover { border-color: rgba(0,212,170,.35); color: var(--txt1); }
+
+/* ════════════════════════════
+   TOAST
+════════════════════════════ */
+.toast {
+  position: fixed; z-index: 999;
+  bottom: calc(var(--safe-b) + 96px); left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--bg3); border: 1px solid rgba(0,212,170,.3);
+  border-radius: 10px; padding: 10px 20px;
+  font-family: var(--mono); font-size: .78rem; color: var(--txt0);
+  white-space: nowrap; opacity: 0; pointer-events: none;
+  transition: all .3s; box-shadow: var(--glow-teal);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ════════════════════════════
+   TERMINAL DETAILS STRIP
+════════════════════════════ */
+.term-strip {
+  font-family: var(--mono); font-size: .6rem; color: var(--txt3);
+  text-align: center; padding: 20px 0 4px;
+  letter-spacing: .06em;
+}
+
+/* ════════════════════════════
+   CONFIRM DIALOG
+════════════════════════════ */
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.8); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .22s;
+  padding: 20px;
+}
+.confirm-overlay.open { opacity: 1; pointer-events: all; }
+.confirm-box {
+  background: var(--bg2); border: 1px solid rgba(255,75,110,.3);
+  border-radius: 16px; padding: 24px 22px;
+  width: 100%; max-width: 320px;
+  box-shadow: var(--glow-red);
+  animation: confirmPop .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes confirmPop { from { transform: scale(.85); } to { transform: scale(1); } }
+.confirm-title { font-family: var(--mono); font-size: .9rem; color: var(--red); margin-bottom: 8px; }
+.confirm-sub   { font-size: .78rem; color: var(--txt1); line-height: 1.6; margin-bottom: 20px; }
+.confirm-acts  { display: flex; gap: 10px; }
+.cbtn {
+  flex: 1; padding: 12px;
+  border-radius: 10px; border: 1px solid;
+  font-family: var(--mono); font-size: .78rem; cursor: pointer;
+  transition: all .15s;
+}
+.cbtn-cancel { background: var(--bg3); border-color: rgba(0,212,170,.2); color: var(--txt1); }
+.cbtn-cancel:hover { border-color: rgba(0,212,170,.5); }
+.cbtn-del { background: rgba(255,75,110,.15); border-color: var(--red); color: var(--red); }
+.cbtn-del:hover { background: rgba(255,75,110,.25); }
+</style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════ -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">PK<br/>NX</div>
+    <div class="logo-text">
+      <div class="logo-name">PK NotifyX</div>
+      <div class="logo-sub">Exam Reminder System</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn" id="hbtn-bell" onclick="requestNotif()" title="Enable notifications">
+      🔔
+      <span class="badge" id="bell-badge" style="display:none">!</span>
+    </button>
+    <button class="hbtn" onclick="showToast('v1.0 · PWA · Offline Ready 🟢')" title="App info">ℹ</button>
+  </div>
+</header>
+
+<!-- ═══════ NAV ═══════ -->
+<nav class="nav">
+  <button class="nav-btn active" data-tab="dash"  onclick="goTab('dash')">📊 Dashboard</button>
+  <button class="nav-btn"        data-tab="sched" onclick="goTab('sched')">📅 Schedule</button>
+  <button class="nav-btn"        data-tab="cfg"   onclick="goTab('cfg')">⚙ Settings</button>
+</nav>
+
+<!-- ═══════ MAIN ═══════ -->
+<main>
+
+  <!-- ──── DASHBOARD ──── -->
+  <section class="page active" id="pg-dash">
+
+    <div id="install-wrap" style="display:none">
+      <div class="sys-banner info">
+        <div class="sys-banner-icon">📲</div>
+        <div class="sys-banner-body">
+          <div class="sys-banner-title">Install PK NotifyX</div>
+          <div class="sys-banner-sub">Add to home screen for offline access & real push notifications.</div>
+        </div>
+        <button class="sys-banner-btn" onclick="doPWAInstall()">Install</button>
+        <button class="sys-banner-close" onclick="document.getElementById('install-wrap').style.display='none'">×</button>
+      </div>
+    </div>
+
+    <div id="notif-wrap" style="display:none">
+      <div class="sys-banner warn">
+        <div class="sys-banner-icon">🔕</div>
+        <div class="sys-banner-body">
+          <div class="sys-banner-title">Notifications Disabled</div>
+          <div class="sys-banner-sub">Enable push notifications to receive exam alerts on time.</div>
+        </div>
+        <button class="sys-banner-btn warn" onclick="requestNotif()">Enable</button>
+        <button class="sys-banner-close" onclick="document.getElementById('notif-wrap').style.display='none'">×</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-strip">
+      <div class="stat">
+        <div class="stat-n" id="st-total">0</div>
+        <div class="stat-l">Total</div>
+      </div>
+      <div class="stat amber">
+        <div class="stat-n" id="st-week">0</div>
+        <div class="stat-l">This Week</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-n" id="st-urgent">0</div>
+        <div class="stat-l">Urgent</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-n" id="st-done">0</div>
+        <div class="stat-l">Done</div>
+      </div>
+    </div>
+
+    <!-- Exam list -->
+    <div class="sec-head">
+      <div class="sec-title">Upcoming Exams</div>
+      <div class="sec-count" id="sec-count">— entries</div>
+    </div>
+    <div class="exam-list" id="exam-list"></div>
+
+  </section>
+
+  <!-- ──── SCHEDULE ──── -->
+  <section class="page" id="pg-sched">
+    <div class="sec-head" style="margin-bottom:20px">
+      <div class="sec-title">Full Schedule</div>
+    </div>
+    <div id="timeline"></div>
+  </section>
+
+  <!-- ──── SETTINGS ──── -->
+  <section class="page" id="pg-cfg">
+
+    <div class="set-sec">
+      <div class="set-sec-title">Notifications</div>
+
+      <div class="set-item" onclick="requestNotif()">
+        <div class="set-icon">🔔</div>
+        <div class="set-info">
+          <div class="set-title">Push Notifications</div>
+          <div class="set-sub" id="cfg-notif-st">Checking…</div>
+        </div>
+        <div class="set-ctl set-arrow">›</div>
+      </div>
+
+      <div class="set-item" onclick="toggleCfg('defRemind')">
+        <div class="set-icon">⏰</div>
+        <div class="set-info">
+          <div class="set-title">Default Reminders</div>
+          <div class="set-sub">1-day + 1-hour auto alerts</div>
+        </div>
+        <div class="set-ctl">
+          <div class="tog" id="tog-defRemind"><div class="tog-thumb"></div></div>
+        </div>
+      </div>
+
+      <div class="set-item" onclick="toggleCfg('vibrate')">
+        <div class="set-icon">📳</div>
+        <div class="set-info">
+          <div class="set-title">Vibration</div>
+          <div class="set-sub">Vibrate on notification</div>
+        </div>
+        <div class="set-ctl">
+          <div class="tog" id="tog-vibrate"><div class="tog-thumb"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">App</div>
+
+      <div class="set-item" onclick="doPWAInstall()">
+        <div class="set-icon">📲</div>
+        <div class="set-info">
+          <div class="set-title">Install as PWA</div>
+          <div class="set-sub">Add to home screen</div>
+        </div>
+        <div class="set-ctl set-arrow">›</div>
+      </div>
+
+      <div class="set-item" onclick="doExport()">
+        <div class="set-icon">📤</div>
+        <div class="set-info">
+          <div class="set-title">Export Schedule</div>
+          <div class="set-sub">Download JSON backup</div>
+        </div>
+        <div class="set-ctl set-arrow">›</div>
+      </div>
+
+      <div class="set-item" onclick="document.getElementById('f-import').click()">
+        <div class="set-icon">📥</div>
+        <div class="set-info">
+          <div class="set-title">Import Schedule</div>
+          <div class="set-sub">Restore from JSON</div>
+        </div>
+        <div class="set-ctl set-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-sec-title">Danger Zone</div>
+      <div class="set-item" onclick="confirmClearAll()" style="border-color:rgba(255,75,110,.2)">
+        <div class="set-icon">🗑️</div>
+        <div class="set-info">
+          <div class="set-title" style="color:var(--red)">Clear All Data</div>
+          <div class="set-sub">Remove all exams</div>
+        </div>
+        <div class="set-ctl" style="color:var(--red)">›</div>
+      </div>
+    </div>
+
+    <div class="term-strip">
+      SYS // PK-NOTIFYX v1.0.0 · PWA · OFFLINE-CAPABLE · LOCAL-STORAGE
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════ FAB ═══════ -->
+<button class="fab" onclick="openModal()" aria-label="Add exam">＋</button>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════ IMPORT INPUT ═══════ -->
+<input type="file" id="f-import" accept=".json" style="display:none" onchange="doImport(this)"/>
+
+<!-- ═══════════════════════════════════════════
+   ADD / EDIT MODAL
+═══════════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head" id="modal-head">Add Exam Entry</div>
+
+    <div class="fg">
+      <label class="fl">Subject Name *</label>
+      <input class="fi" id="f-subj" type="text" placeholder="e.g. Engineering Mathematics" maxlength="80" autocomplete="off"/>
+    </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Date *</label>
+        <input class="fi" id="f-date" type="date"/>
+      </div>
+      <div class="fg">
+        <label class="fl">Time *</label>
+        <input class="fi" id="f-time" type="time"/>
+      </div>
+    </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Course Code</label>
+        <input class="fi" id="f-code" type="text" placeholder="e.g. CS301" maxlength="20" autocomplete="off"/>
+      </div>
+      <div class="fg">
+        <label class="fl">Duration</label>
+        <input class="fi" id="f-dur" type="text" placeholder="e.g. 3 hrs" maxlength="20" autocomplete="off"/>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Venue / Hall</label>
+      <input class="fi" id="f-venue" type="text" placeholder="e.g. Exam Hall A, Room 204" maxlength="60" autocomplete="off"/>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Notes</label>
+      <input class="fi" id="f-notes" type="text" placeholder="e.g. Bring scientific calculator" maxlength="120" autocomplete="off"/>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Reminder Alerts</label>
+      <div class="rchips" id="rchips">
+        <div class="rchip sel" data-v="1day"  onclick="togChip(this)">📅 1 Day Before</div>
+        <div class="rchip sel" data-v="1hour" onclick="togChip(this)">⏰ 1 Hour Before</div>
+        <div class="rchip"    data-v="30min"  onclick="togChip(this)">⚡ 30 Min Before</div>
+        <div class="rchip"    data-v="custom" onclick="togChip(this)">🎯 Custom</div>
+      </div>
+      <div id="custom-wrap" style="display:none">
+        <input class="fi" id="f-cmin" type="number" placeholder="Minutes before exam (e.g. 120)" min="1" max="10080"/>
+      </div>
+    </div>
+
+    <div class="f-rem-toggle" onclick="toggleFormRemind()">
+      <div class="f-rem-info">
+        <div class="f-rem-title">Enable Reminder</div>
+        <div class="f-rem-sub">Receive push notifications for this exam</div>
+      </div>
+      <div class="tog on" id="tog-form"><div class="tog-thumb"></div></div>
+    </div>
+
+    <button class="btn-submit" id="btn-save" onclick="saveExam()">SAVE EXAM ENTRY</button>
+    <button class="btn-cancel" onclick="closeModal()">CANCEL</button>
+  </div>
+</div>
+
+<!-- ═══════ CONFIRM DIALOG ═══════ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">⚠ Confirm Delete</div>
+    <div class="confirm-sub"   id="confirm-sub">This action cannot be undone.</div>
+    <div class="confirm-acts">
+      <button class="cbtn cbtn-cancel" onclick="closeConfirm()">CANCEL</button>
+      <button class="cbtn cbtn-del"    id="confirm-ok">DELETE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+   JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+// ══ State ══════════════════════════════════
+let DB   = JSON.parse(localStorage.getItem('pknx_exams')   || '[]');
+let CFG  = JSON.parse(localStorage.getItem('pknx_cfg')     || '{"defRemind":true,"vibrate":true}');
+let swReg      = null;
+let pwaPrompt  = null;
+let editId     = null;
+let formRemind = true;
+let confirmCB  = null;
+
+// ══ Service Worker ══════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(r => {
+    swReg = r;
+  }).catch(console.warn);
+}
+
+// ══ PWA install prompt ══════════════════════
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pwaPrompt = e;
+  document.getElementById('install-wrap').style.display = 'block';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-wrap').style.display = 'none';
+  showToast('PK NotifyX installed! 📲');
+});
+
+function doPWAInstall() {
+  if (pwaPrompt) {
+    pwaPrompt.prompt();
+    pwaPrompt.userChoice.then(() => { pwaPrompt = null; });
+  } else {
+    showToast('Open in Chrome → ⋮ → Add to Home Screen 📲');
+  }
+}
+
+// ══ Notifications ═══════════════════════════
+async function requestNotif() {
+  if (!('Notification' in window)) { showToast('Notifications not supported here'); return; }
+  if (Notification.permission === 'granted') { showToast('Notifications already active ✅'); syncNotifUI(); return; }
+  const p = await Notification.requestPermission();
+  syncNotifUI();
+  if (p === 'granted') {
+    showToast('Notifications enabled 🔔');
+    document.getElementById('notif-wrap').style.display = 'none';
+    document.getElementById('bell-badge').style.display = 'none';
+  } else {
+    showToast('Please allow notifications in browser settings');
+  }
+}
+
+function syncNotifUI() {
+  const el = document.getElementById('cfg-notif-st');
+  const map = { granted: 'Active ✅', denied: 'Blocked ❌ — check browser settings', default: 'Not yet enabled' };
+  if (el) el.textContent = 'Notification' in window ? (map[Notification.permission] || '—') : 'Not supported';
+  const needEnable = 'Notification' in window && Notification.permission !== 'granted';
+  document.getElementById('bell-badge').style.display = needEnable ? 'flex' : 'none';
+  document.getElementById('notif-wrap').style.display = needEnable ? 'flex' : 'none';
+}
+
+// ══ Schedule SW alarms ══════════════════════
+function scheduleAlarms(exam) {
+  if (!swReg?.active || !exam.remindEnabled) return;
+  const examMs = new Date(`${exam.date}T${exam.time}`).getTime();
+  const now = Date.now();
+  const OFFSETS = { '1day': 86400000, '1hour': 3600000, '30min': 1800000 };
+  const LABELS  = { '1day': '1 Day',  '1hour': '1 Hour', '30min': '30 Min' };
+  const alerts  = (exam.reminders || ['1day','1hour']).map(r => {
+    if (r === 'custom' && exam.customMins > 0) {
+      return { msUntil: examMs - exam.customMins * 60000 - now, label: `${exam.customMins} Min` };
+    }
+    if (OFFSETS[r]) return { msUntil: examMs - OFFSETS[r] - now, label: LABELS[r] };
+    return null;
+  }).filter(Boolean);
+  swReg.active.postMessage({ type: 'SCHEDULE', exam, alerts });
+}
+
+function cancelAlarms(examId) {
+  swReg?.active?.postMessage({ type: 'CANCEL', examId });
+}
+
+// ══ Persist ═════════════════════════════════
+function save() { localStorage.setItem('pknx_exams', JSON.stringify(DB)); }
+function saveCfg() { localStorage.setItem('pknx_cfg', JSON.stringify(CFG)); }
+
+// ══ Utils ════════════════════════════════════
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+function fmtDate(d) {
+  if (!d) return '';
+  return new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function urgency(exam) {
+  const diff = new Date(`${exam.date}T${exam.time}`) - new Date();
+  if (diff < 0)               return 'done';
+  if (diff < 2*3600000)       return 'urgent';
+  if (diff < 25*3600000)      return 'soon';
+  return 'upcoming';
+}
+function countdown(exam) {
+  const diff = new Date(`${exam.date}T${exam.time}`) - new Date();
+  if (diff < 0) return 'COMPLETED';
+  const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000);
+  if (h < 1)  return `T− ${m}m`;
+  if (h < 24) return `T− ${h}h ${m}m`;
+  const d = Math.floor(h/24), rh = h%24;
+  return `T− ${d}d ${rh}h`;
+}
+function daysAway(ds) {
+  const diff = Math.round((new Date(ds+'T00:00') - new Date().setHours(0,0,0,0)) / 86400000);
+  if (diff === 0) return 'TODAY';
+  if (diff === 1) return 'TOMORROW';
+  if (diff < 0)  return `${Math.abs(diff)}d AGO`;
+  return `IN ${diff}d`;
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const PILL = {
+  urgent:  '<span class="pill pill-red">⚠ URGENT</span>',
+  soon:    '<span class="pill pill-amber">◉ SOON</span>',
+  upcoming:'<span class="pill pill-teal">● SCHEDULED</span>',
+  done:    '<span class="pill pill-green">✓ DONE</span>'
+};
+
+// ══ Render Dashboard ════════════════════════
+function renderDash() {
+  const sorted = [...DB].sort((a,b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+  const now = Date.now();
+
+  let total=DB.length, week=0, urg=0, done=0;
+  sorted.forEach(e => {
+    const diff = new Date(`${e.date}T${e.time}`) - now;
+    if (diff < 0) { done++; return; }
+    if (diff < 7*86400000) week++;
+    if (diff < 2*3600000) urg++;
+  });
+  document.getElementById('st-total').textContent  = total;
+  document.getElementById('st-week').textContent   = week;
+  document.getElementById('st-urgent').textContent = urg;
+  document.getElementById('st-done').textContent   = done;
+
+  const future = sorted.filter(e => new Date(`${e.date}T${e.time}`) > now);
+  document.getElementById('sec-count').textContent = `${future.length} upcoming`;
+
+  const list = document.getElementById('exam-list');
+  if (!sorted.length) {
+    list.innerHTML = `<div class="empty">
+      <div class="empty-art">📚</div>
+      <div class="empty-title">No exams added yet</div>
+      <div class="empty-sub">_tap the + button below<br/>to log your first exam entry</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = sorted.map(ex => cardHTML(ex)).join('');
+}
+
+function cardHTML(ex) {
+  const urg = urgency(ex);
+  const cd  = countdown(ex);
+  return `
+<div class="ecard ${urg}" id="ec-${esc(ex.id)}">
+  <div class="ecard-bar"></div>
+  <div class="ecard-body">
+    <div class="ecard-row1">
+      <div>
+        <div class="ecard-subject">${esc(ex.subject)}</div>
+        ${ex.courseCode ? `<div class="ecard-code">${esc(ex.courseCode)}</div>` : ''}
+      </div>
+      ${PILL[urg]}
+    </div>
+    <div class="ecard-meta">
+      <div class="meta-item"><span class="meta-icon">📅</span>${fmtDate(ex.date)}</div>
+      <div class="meta-item"><span class="meta-icon">🕐</span>${fmtTime(ex.time)}</div>
+      ${ex.venue    ? `<div class="meta-item"><span class="meta-icon">📍</span>${esc(ex.venue)}</div>` : ''}
+      ${ex.duration ? `<div class="meta-item"><span class="meta-icon">⏳</span>${esc(ex.duration)}</div>` : ''}
+    </div>
+  </div>
+  ${ex.notes ? `<div class="ecard-notes">// ${esc(ex.notes)}</div>` : ''}
+  <div class="countdown ${urg !== 'done' ? urg : ''}">${cd}</div>
+  <div class="ecard-footer">
+    <div class="remind-row ${ex.remindEnabled ? 'on' : ''}" onclick="toggleRemind('${esc(ex.id)}')">
+      <div class="tog ${ex.remindEnabled?'on':''}" id="tog-ec-${esc(ex.id)}"><div class="tog-thumb"></div></div>
+      <div class="remind-label">${ex.remindEnabled ? 'REMIND ON' : 'REMIND OFF'}</div>
+    </div>
+    <div class="card-acts">
+      <button class="act-btn" onclick="editExam('${esc(ex.id)}')" title="Edit">✏</button>
+      <button class="act-btn del" onclick="askDelete('${esc(ex.id)}')" title="Delete">✕</button>
+    </div>
+  </div>
+</div>`;
+}
+
+// ══ Render Timeline ═════════════════════════
+function renderTimeline() {
+  const sorted = [...DB].sort((a,b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+  const grouped = {};
+  sorted.forEach(e => { (grouped[e.date] = grouped[e.date]||[]).push(e); });
+
+  const tl = document.getElementById('timeline');
+  if (!Object.keys(grouped).length) {
+    tl.innerHTML = `<div class="empty"><div class="empty-art">📅</div><div class="empty-title">Schedule is empty</div><div class="empty-sub">_add exams from the dashboard</div></div>`;
+    return;
+  }
+
+  const todayStr = new Date().toISOString().slice(0,10);
+  tl.innerHTML = Object.entries(grouped).map(([date, list]) => {
+    const d = new Date(date+'T00:00');
+    const isToday = date === todayStr;
+    return `
+<div class="timeline-day">
+  <div class="tl-date-row">
+    <div class="tl-box ${isToday?'today':''}">
+      <div class="tl-day-num">${d.getDate()}</div>
+      <div class="tl-day-mon">${d.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</div>
+    </div>
+    <div class="tl-day-info">
+      <div class="tl-day-name">${d.toLocaleDateString('en-IN',{weekday:'long'})}${isToday?' <span style="color:var(--teal)">— TODAY</span>':''}</div>
+      <div class="tl-day-away">${daysAway(date)}</div>
+    </div>
+  </div>
+  <div class="tl-cards">${list.map(ex => cardHTML(ex)).join('')}</div>
+</div>`;
+  }).join('');
+}
+
+// ══ Tabs ═════════════════════════════════════
+function goTab(id) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id===`pg-${id}`));
+  if (id==='sched') renderTimeline();
+  if (id==='cfg')   { syncNotifUI(); syncCfgToggles(); }
+}
+
+// ══ Modal ═════════════════════════════════════
+function openModal(examId=null) {
+  editId = examId;
+  const heading = document.getElementById('modal-head');
+
+  if (examId) {
+    const ex = DB.find(e=>e.id===examId);
+    heading.textContent = 'Edit Exam Entry';
+    document.getElementById('f-subj').value  = ex.subject   || '';
+    document.getElementById('f-date').value  = ex.date      || '';
+    document.getElementById('f-time').value  = ex.time      || '';
+    document.getElementById('f-code').value  = ex.courseCode|| '';
+    document.getElementById('f-dur').value   = ex.duration  || '';
+    document.getElementById('f-venue').value = ex.venue     || '';
+    document.getElementById('f-notes').value = ex.notes     || '';
+    document.getElementById('f-cmin').value  = ex.customMins|| '';
+    formRemind = ex.remindEnabled;
+    const sel = ex.reminders || ['1day','1hour'];
+    document.querySelectorAll('.rchip').forEach(c => c.classList.toggle('sel', sel.includes(c.dataset.v)));
+    document.getElementById('custom-wrap').style.display = sel.includes('custom') ? 'block' : 'none';
+    document.getElementById('btn-save').textContent = 'UPDATE EXAM ENTRY';
+  } else {
+    heading.textContent = 'Add Exam Entry';
+    ['f-subj','f-date','f-time','f-code','f-dur','f-venue','f-notes','f-cmin'].forEach(id => document.getElementById(id).value='');
+    formRemind = true;
+    document.querySelectorAll('.rchip').forEach(c => c.classList.toggle('sel', ['1day','1hour'].includes(c.dataset.v)));
+    document.getElementById('custom-wrap').style.display = 'none';
+    document.getElementById('btn-save').textContent = 'SAVE EXAM ENTRY';
+  }
+
+  refreshFormToggle();
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-subj').focus(), 380);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  editId = null;
+}
+function handleOverlayClick(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+
+function togChip(el) {
+  el.classList.toggle('sel');
+  document.getElementById('custom-wrap').style.display =
+    document.querySelector('.rchip[data-v="custom"]').classList.contains('sel') ? 'block' : 'none';
+}
+
+function toggleFormRemind() { formRemind = !formRemind; refreshFormToggle(); }
+function refreshFormToggle() {
+  const t = document.getElementById('tog-form');
+  t.classList.toggle('on', formRemind);
+}
+
+function saveExam() {
+  const subj  = document.getElementById('f-subj').value.trim();
+  const date  = document.getElementById('f-date').value;
+  const time  = document.getElementById('f-time').value;
+  if (!subj) { showToast('⚠ Subject name required'); document.getElementById('f-subj').focus(); return; }
+  if (!date) { showToast('⚠ Exam date required'); return; }
+  if (!time) { showToast('⚠ Exam time required'); return; }
+
+  const reminders = [...document.querySelectorAll('.rchip.sel')].map(c=>c.dataset.v);
+  const customMins = parseInt(document.getElementById('f-cmin').value)||0;
+
+  const entry = {
+    id:          editId || uid(),
+    subject:     subj,
+    date, time,
+    courseCode:  document.getElementById('f-code').value.trim(),
+    duration:    document.getElementById('f-dur').value.trim(),
+    venue:       document.getElementById('f-venue').value.trim(),
+    notes:       document.getElementById('f-notes').value.trim(),
+    remindEnabled: formRemind,
+    reminders,
+    customMins
+  };
+
+  if (editId) {
+    const i = DB.findIndex(e=>e.id===editId);
+    DB[i] = entry;
+    cancelAlarms(editId);
+    showToast('Exam entry updated ✓');
+  } else {
+    DB.push(entry);
+    showToast('Exam added to system ✓');
+  }
+
+  save();
+  scheduleAlarms(entry);
+  closeModal();
+  renderDash();
+}
+
+// ══ Edit / Delete ═════════════════════════════
+function editExam(id) { openModal(id); }
+
+function askDelete(id) {
+  const ex = DB.find(e=>e.id===id);
+  if (!ex) return;
+  document.getElementById('confirm-title').textContent = '⚠ DELETE EXAM';
+  document.getElementById('confirm-sub').textContent   = `Remove "${ex.subject}" from the system? This cannot be undone.`;
+  document.getElementById('confirm-ok').onclick = () => { deleteExam(id); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); }
+
+function deleteExam(id) {
+  cancelAlarms(id);
+  DB = DB.filter(e=>e.id!==id);
+  save();
+  renderDash();
+  renderTimeline();
+  showToast('Exam entry deleted 🗑');
+}
+
+function toggleRemind(id) {
+  const ex = DB.find(e=>e.id===id);
+  if (!ex) return;
+  ex.remindEnabled = !ex.remindEnabled;
+  save();
+  if (ex.remindEnabled) scheduleAlarms(ex); else cancelAlarms(id);
+  showToast(ex.remindEnabled ? `Reminder ON: ${ex.subject} 🔔` : `Reminder OFF: ${ex.subject}`);
+  renderDash();
+}
+
+// ══ Settings ═════════════════════════════════
+function toggleCfg(key) {
+  CFG[key] = !CFG[key];
+  saveCfg();
+  syncCfgToggles();
+  showToast('Setting saved ✓');
+}
+function syncCfgToggles() {
+  ['defRemind','vibrate'].forEach(k => {
+    const t = document.getElementById(`tog-${k}`);
+    if (t) t.classList.toggle('on', !!CFG[k]);
+  });
+}
+
+function confirmClearAll() {
+  document.getElementById('confirm-title').textContent = '⚠ CLEAR ALL DATA';
+  document.getElementById('confirm-sub').textContent   = 'This will permanently delete all exam entries. Cannot be undone.';
+  document.getElementById('confirm-ok').onclick = () => {
+    DB = []; save();
+    renderDash(); renderTimeline();
+    closeConfirm();
+    showToast('All data cleared 🗑');
+  };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+
+// ══ Export / Import ═══════════════════════════
+function doExport() {
+  const blob = new Blob([JSON.stringify({exams:DB,exported:new Date().toISOString(),app:'pknx',v:'1.0'},null,2)],{type:'application/json'});
+  const a = Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`pknx-backup-${new Date().toISOString().slice(0,10)}.json`});
+  a.click();
+  showToast('Schedule exported 📤');
+}
+function doImport(input) {
+  const file = input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (d.exams && Array.isArray(d.exams)) {
+        DB = d.exams; save();
+        renderDash();
+        showToast(`Imported ${DB.length} exams ✅`);
+      } else showToast('⚠ Invalid file format');
+    } catch { showToast('⚠ Failed to parse file'); }
+  };
+  r.readAsText(file);
+  input.value = '';
+}
+
+// ══ Toast ════════════════════════════════════
+function showToast(msg, ms=3200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ══ Refresh countdown every minute ═══════════
+setInterval(renderDash, 60000);
+
+// ══ Init ═════════════════════════════════════
+syncNotifUI();
+syncCfgToggles();
+renderDash();
+DB.forEach(ex => { if (ex.remindEnabled) scheduleAlarms(ex); });
+
+// Handle #add shortcut from PWA shortcut
+if (location.hash === '#add') { openModal(); history.replaceState(null,'','./'); }
+</script>
+</body>
+</html>

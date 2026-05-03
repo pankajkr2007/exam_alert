@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#080c10"/>
+  <rect x="48" y="48" width="416" height="416" rx="64" fill="none" stroke="#00d4aa" stroke-width="8"/>
+  <!-- Bell shape -->
+  <path d="M256 96 C190 96 148 148 148 210 L148 290 L120 320 L392 320 L364 290 L364 210 C364 148 322 96 256 96Z" fill="#00d4aa" opacity="0.15" stroke="#00d4aa" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="256" cy="360" r="28" fill="#00d4aa" opacity="0.9"/>
+  <line x1="256" y1="64" x2="256" y2="96" stroke="#00d4aa" stroke-width="10" stroke-linecap="round"/>
+  <!-- PK text -->
+  <text x="160" y="200" font-family="monospace" font-size="72" font-weight="900" fill="#00d4aa">PK</text>
+  <text x="148" y="270" font-family="monospace" font-size="40" fill="#00d4aa" opacity="0.7">NOTIFY</text>
+</svg>

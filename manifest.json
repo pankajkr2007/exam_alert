@@ -1,0 +1,29 @@
+{
+  "name": "PK NotifyX — Exam Reminder",
+  "short_name": "PK NotifyX",
+  "description": "Smart exam schedule & notification system for students",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080c10",
+  "theme_color": "#00d4aa",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "categories": ["education","productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Exam",
+      "short_name": "Add",
+      "description": "Add a new exam entry",
+      "url": "./index.html#add",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ]
+}
